@@ -1,0 +1,32 @@
+project_id = "teetar-mobile"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "teetar://"
+enable_signup = true
+
+[functions.x-feed]
+verify_jwt = true
+
+[functions.x-search]
+verify_jwt = true
+
+[functions.generate-digest]
+verify_jwt = true
+
+[functions.moderate-content]
+verify_jwt = true
+
+[functions.process-analytics]
+verify_jwt = true

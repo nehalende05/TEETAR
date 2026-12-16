@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Teetar",
+    "slug": "teetar",
+    "scheme": "teetar",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.teetar.mobile"
+    },
+    "android": {
+      "package": "app.teetar.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#F2F4F8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-image",
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Teetar to access your photos so you can attach images or update your profile picture.",
+          "cameraPermission": "Allow Teetar to use your camera to capture photos for posts."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
