@@ -12,6 +12,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NeumorphicButton } from '@/components/neumorphic';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { isSupabaseConfigured } from '@/services/supabaseClient';
+import { signUpSupabaseEmail } from '@/services/supabaseDataService';
 import { useTeetarStore } from '@/stores/useTeetarStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/spacing';
@@ -29,11 +31,23 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     const parsed = registerSchema.safeParse({ displayName, username, email, password });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Please check all fields');
       return;
+    }
+    if (isSupabaseConfigured) {
+      const sbRes = await signUpSupabaseEmail({
+        email: parsed.data.email,
+        password: parsed.data.password,
+        displayName: parsed.data.displayName,
+        username: parsed.data.username,
+      });
+      if (!sbRes.ok) {
+        setError(sbRes.error ?? 'Supabase registration failed');
+        return;
+      }
     }
     const res = registerLocalUser({
       email: parsed.data.email,

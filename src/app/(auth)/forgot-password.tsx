@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { NeumorphicButton } from '@/components/neumorphic';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { isSupabaseConfigured } from '@/services/supabaseClient';
+import { sendSupabasePasswordReset } from '@/services/supabaseDataService';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
@@ -46,7 +47,12 @@ export default function ForgotPasswordScreen() {
           variant="primary"
           fullWidth
           disabled={!email.trim()}
-          onPress={() => setSubmitted(true)}
+          onPress={async () => {
+            if (isSupabaseConfigured) {
+              await sendSupabasePasswordReset(email.trim());
+            }
+            setSubmitted(true);
+          }}
         />
         <NeumorphicButton label="Back to login" fullWidth onPress={() => router.back()} />
       </View>

@@ -10,7 +10,7 @@ import {
   ShieldAlert,
   Trash2,
 } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -30,6 +30,7 @@ import {
 } from '@/components/neumorphic';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { subscribeToRealtimeMessages } from '@/services/supabaseDataService';
 import { useTeetarStore } from '@/stores/useTeetarStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/spacing';
@@ -67,6 +68,16 @@ export default function ConversationScreen() {
   const [selectedMsg, setSelectedMsg] = useState<DirectMessage | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    return subscribeToRealtimeMessages(id, (incoming) => {
+      useTeetarStore.setState((s) => {
+        if (s.messages.some((m) => m.id === incoming.id)) return s;
+        return { messages: [...s.messages, incoming] };
+      });
+    });
+  }, [id]);
 
   if (!conv) {
     return (

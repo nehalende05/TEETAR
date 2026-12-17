@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NeumorphicButton } from '@/components/neumorphic';
 import { isSupabaseConfigured } from '@/services/supabaseClient';
+import { signInSupabaseEmail } from '@/services/supabaseDataService';
 import { useTeetarStore } from '@/stores/useTeetarStore';
 import { brandConfig } from '@/theme/brand';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -30,7 +31,7 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const parsed = loginSchema.safeParse({ email, password });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Invalid credentials');
@@ -38,6 +39,14 @@ export default function LoginScreen() {
     }
     setError(null);
     setLoading(true);
+    if (isSupabaseConfigured) {
+      const sbRes = await signInSupabaseEmail(parsed.data.email, parsed.data.password);
+      if (!sbRes.ok) {
+        setLoading(false);
+        setError(sbRes.error ?? 'Unable to sign in');
+        return;
+      }
+    }
     const res = signInWithEmail(parsed.data.email, parsed.data.password);
     setLoading(false);
     if (!res.ok) {

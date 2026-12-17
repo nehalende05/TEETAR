@@ -69,6 +69,8 @@ import {
   extractMentions,
   generateReportRef,
 } from '@/utils/formatters';
+import { isSupabaseConfigured } from '@/services/supabaseClient';
+import { publishNativePostToSupabase, signOutSupabase } from '@/services/supabaseDataService';
 
 export interface AuthSessionState {
   isAuthenticated: boolean;
@@ -671,7 +673,8 @@ export const useTeetarStore = create<TeetarState>()(
         });
       },
 
-      signOut: () =>
+      signOut: () => {
+        void signOutSupabase();
         set((state) => ({
           drawerOpen: false,
           auth: {
@@ -679,7 +682,8 @@ export const useTeetarStore = create<TeetarState>()(
             isAuthenticated: false,
             lastLoginAt: null,
           },
-        })),
+        }));
+      },
 
       deleteAccount: () => {
         const seed = buildInitialSeedState();
@@ -866,6 +870,10 @@ export const useTeetarStore = create<TeetarState>()(
               }
             : state.profilesById,
         });
+
+        if (isSupabaseConfigured && !state.auth.isDemoMode) {
+          void publishNativePostToSupabase(newPost);
+        }
 
         return { ok: true, post: newPost };
       },

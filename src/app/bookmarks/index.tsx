@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { FolderPlus } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NeumorphicChip, NeumorphicIconButton } from '@/components/neumorphic';
 import { PostCard } from '@/components/posts/PostCard';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -9,6 +9,7 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { useTeetarStore } from '@/stores/useTeetarStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 
 export default function BookmarksScreen() {
   const { colors } = useTheme();
@@ -17,6 +18,7 @@ export default function BookmarksScreen() {
   const bookmarkedPostIds = useTeetarStore((s) => s.bookmarkedPostIds);
   const bookmarkFolders = useTeetarStore((s) => s.bookmarkFolders);
   const bookmarkFolderMap = useTeetarStore((s) => s.bookmarkFolderMap);
+  const assignBookmarkToFolder = useTeetarStore((s) => s.assignBookmarkToFolder);
 
   const [selectedFolder, setSelectedFolder] = useState<string>('all');
 
@@ -70,15 +72,34 @@ export default function BookmarksScreen() {
         renderItem={({ item }) => {
           const author = profilesById[item.authorId];
           if (!author) return null;
+          const assignedFolderId = bookmarkFolderMap[item.id];
           return (
-            <PostCard
-              item={{
-                post: item,
-                author,
-                isRecommended: false,
-                isBlurredByFilter: false,
-              }}
-            />
+            <View>
+              <PostCard
+                item={{
+                  post: item,
+                  author,
+                  isRecommended: false,
+                  isBlurredByFilter: false,
+                }}
+              />
+              {bookmarkFolders.length > 0 ? (
+                <View style={[styles.assignBar, { borderBottomColor: colors.borderSubtle }]}>
+                  <Text style={[styles.assignLabel, { color: colors.textMuted }]}>Folder:</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.assignChips}>
+                    {bookmarkFolders.map((f) => (
+                      <NeumorphicChip
+                        key={f.id}
+                        size="sm"
+                        label={f.name}
+                        selected={assignedFolderId === f.id}
+                        onPress={() => assignBookmarkToFolder(item.id, f.id)}
+                      />
+                    ))}
+                  </ScrollView>
+                </View>
+              ) : null}
+            </View>
           );
         }}
         ListEmptyComponent={
@@ -101,5 +122,20 @@ const styles = StyleSheet.create({
   chips: {
     paddingHorizontal: spacing.base,
     gap: spacing.sm,
+  },
+  assignBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.base,
+    paddingBottom: spacing.sm,
+    gap: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  assignLabel: {
+    fontSize: typography.size.xs,
+    fontWeight: typography.weight.semibold,
+  },
+  assignChips: {
+    gap: spacing.xs + 2,
   },
 });

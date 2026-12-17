@@ -101,4 +101,36 @@ describe('Teetar Store Core, Safety & Moderation Workflows', () => {
     const after = useTeetarStore.getState().posts;
     expect(after.some((p) => p.id === 'x_post_999')).toBe(true);
   });
+
+  test('Context Cards, Communities, and Daily Digest workflows operate end-to-end', () => {
+    const store = useTeetarStore.getState();
+
+    // Context Card submission & rating
+    const card = store.submitContextCard({
+      postId: 'post_1',
+      classification: 'supported_fact',
+      summary: 'Verified against mobile accessibility contrast standards.',
+      sourceLabel: 'WCAG AA Guidelines',
+      sourceUrl: 'https://www.w3.org/WAI/',
+    });
+    expect(card.sources).toHaveLength(1);
+    useTeetarStore.getState().rateContextCard(card.id, 'helpful');
+
+    // Community creation & join/leave
+    const comm = useTeetarStore.getState().createCommunity({
+      name: 'Accessibility Builders',
+      description: 'Focused on mobile screen-reader and contrast patterns.',
+      category: 'Design',
+      privacy: 'public',
+      guidelines: ['Keep feedback actionable.'],
+    });
+    expect(useTeetarStore.getState().joinedCommunityIds).toContain(comm.id);
+    useTeetarStore.getState().toggleJoinCommunity(comm.id);
+    expect(useTeetarStore.getState().joinedCommunityIds).not.toContain(comm.id);
+
+    // Daily Digest generation links back to original posts
+    const digest = useTeetarStore.getState().generateDigestNow('on_demand');
+    expect(digest.items.length).toBeGreaterThan(0);
+    expect(digest.items.every((item) => Boolean(item.postId))).toBe(true);
+  });
 });

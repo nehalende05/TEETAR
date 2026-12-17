@@ -4,7 +4,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NeumorphicButton, NeumorphicToggle } from '@/components/neumorphic';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { canSpendXBudget, normaliseMockOrLiveXPayload } from '@/services/xFeedService';
+import {
+  canSpendXBudget,
+  fetchAuthorisedXFeed,
+  normaliseMockOrLiveXPayload,
+} from '@/services/xFeedService';
 import { useTeetarStore } from '@/stores/useTeetarStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/spacing';
@@ -111,6 +115,18 @@ export default function AdminApiUsageScreen() {
             size="sm"
             icon={({ color, size }) => <Activity size={size} color={color} />}
             onPress={runDryMockTest}
+          />
+          <NeumorphicButton
+            label="Test Guarded Edge Function Call"
+            size="sm"
+            onPress={async () => {
+              const res = await fetchAuthorisedXFeed({
+                query: 'design systems',
+                budget: apiBudget,
+                onLog: appendApiUsageLog,
+              });
+              setMockNotice(res.message);
+            }}
           />
           <NeumorphicButton
             label="Set $0.00 Safe Cap"
