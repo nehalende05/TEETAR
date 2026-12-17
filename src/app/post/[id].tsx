@@ -36,8 +36,9 @@ const SORT_LABELS: { key: ReplySortMode; label: string }[] = [
 
 export default function PostDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const inputTrack = getShadows(2).trackContainer;
 
   const posts = useTeetarStore((s) => s.posts);
   const profilesById = useTeetarStore((s) => s.profilesById);
@@ -335,10 +336,10 @@ export default function PostDetailsScreen() {
             multiline
             style={[
               styles.replyInput,
+              inputTrack,
               {
                 color: colors.textPrimary,
-                backgroundColor: colors.backgroundSecondary,
-                borderColor: colors.border,
+                backgroundColor: colors.neuTrackBg,
               },
             ]}
           />

@@ -13,8 +13,9 @@ import { CommunityPrivacy, InterestCategory } from '@/types';
 import { communityCreateSchema } from '@/validators/schemas';
 
 export default function CreateCommunityScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const inputTrack = getShadows(2).trackContainer;
   const createCommunity = useTeetarStore((s) => s.createCommunity);
 
   const [name, setName] = useState('');
@@ -65,7 +66,8 @@ export default function CreateCommunityScreen() {
           placeholderTextColor={colors.textMuted}
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -78,7 +80,8 @@ export default function CreateCommunityScreen() {
           multiline
           style={[
             styles.textArea,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -115,7 +118,8 @@ export default function CreateCommunityScreen() {
           multiline
           style={[
             styles.textArea,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 

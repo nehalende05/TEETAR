@@ -30,7 +30,8 @@ const ACTIONS: { key: ContentFilterAction; label: string }[] = [
 ];
 
 export default function ContentPreferencesScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
+  const inputTrack = getShadows(2).trackContainer;
   const contentFilters = useTeetarStore((s) => s.contentFilters);
   const setContentFilter = useTeetarStore((s) => s.setContentFilter);
   const [customTopic, setCustomTopic] = useState('');
@@ -72,7 +73,8 @@ export default function ContentPreferencesScreen() {
               placeholderTextColor={colors.textMuted}
               style={[
                 styles.input,
-                { color: colors.textPrimary, backgroundColor: colors.surface, borderColor: colors.border },
+                inputTrack,
+                { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
               ]}
             />
             <NeumorphicButton

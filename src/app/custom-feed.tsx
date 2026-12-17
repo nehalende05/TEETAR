@@ -12,8 +12,9 @@ import { typography } from '@/theme/typography';
 import { CustomFeedConfig } from '@/types';
 
 export default function CustomFeedScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const inputTrack = getShadows(2).trackContainer;
   const feedPreferences = useTeetarStore((s) => s.feedPreferences);
   const profilesById = useTeetarStore((s) => s.profilesById);
   const followedIds = useTeetarStore((s) => s.followedIds);
@@ -95,7 +96,8 @@ export default function CustomFeedScreen() {
           placeholderTextColor={colors.textMuted}
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 

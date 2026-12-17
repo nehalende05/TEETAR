@@ -21,8 +21,9 @@ import { typography } from '@/theme/typography';
 import { registerSchema } from '@/validators/schemas';
 
 export default function RegisterScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const inputTrack = getShadows(2).trackContainer;
   const registerLocalUser = useTeetarStore((s) => s.registerLocalUser);
 
   const [displayName, setDisplayName] = useState('');
@@ -86,7 +87,8 @@ export default function RegisterScreen() {
           placeholderTextColor={colors.textMuted}
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
         <TextInput
@@ -97,7 +99,8 @@ export default function RegisterScreen() {
           autoCapitalize="none"
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
         <TextInput
@@ -109,7 +112,8 @@ export default function RegisterScreen() {
           keyboardType="email-address"
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
         <TextInput
@@ -120,7 +124,8 @@ export default function RegisterScreen() {
           secureTextEntry
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 

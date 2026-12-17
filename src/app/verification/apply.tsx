@@ -11,7 +11,8 @@ import { VerificationApplication } from '@/types';
 import { verificationAppSchema } from '@/validators/schemas';
 
 export default function VerificationApplyScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
+  const inputTrack = getShadows(2).trackContainer;
   const submitVerificationApp = useTeetarStore((s) => s.submitVerificationApp);
 
   const [requestedType, setRequestedType] =
@@ -81,7 +82,8 @@ export default function VerificationApplyScreen() {
           placeholderTextColor={colors.textMuted}
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -93,7 +95,8 @@ export default function VerificationApplyScreen() {
           placeholderTextColor={colors.textMuted}
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -108,7 +111,8 @@ export default function VerificationApplyScreen() {
           autoCapitalize="none"
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -121,7 +125,8 @@ export default function VerificationApplyScreen() {
           multiline
           style={[
             styles.textArea,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 

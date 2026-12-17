@@ -10,7 +10,8 @@ import { radii, spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
 export default function ForgotPasswordScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
+  const inputTrack = getShadows(2).trackContainer;
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -32,7 +33,8 @@ export default function ForgotPasswordScreen() {
           keyboardType="email-address"
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
         {submitted ? (
@@ -45,6 +47,7 @@ export default function ForgotPasswordScreen() {
         <NeumorphicButton
           label="Send recovery link"
           variant="primary"
+          elevation={3}
           fullWidth
           disabled={!email.trim()}
           onPress={async () => {

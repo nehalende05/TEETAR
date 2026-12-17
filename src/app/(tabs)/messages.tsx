@@ -27,8 +27,9 @@ const INBOX_TABS: { key: InboxCategory; label: string }[] = [
 ];
 
 export default function MessagesInboxScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const trackStyle = getShadows(2).trackContainer;
   const currentUserId = useTeetarStore((s) => s.auth.currentUserId);
   const profilesById = useTeetarStore((s) => s.profilesById);
   const conversations = useTeetarStore((s) => s.conversations);
@@ -102,21 +103,23 @@ export default function MessagesInboxScreen() {
           size="sm"
         />
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabsRow}
-        >
-          {INBOX_TABS.map((t) => (
-            <NeumorphicTab
-              key={t.key}
-              size="sm"
-              label={t.label}
-              selected={activeTab === t.key}
-              onPress={() => setActiveTab(t.key)}
-            />
-          ))}
-        </ScrollView>
+        <View style={[styles.segmentedTrackWrap, trackStyle]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tabsRow}
+          >
+            {INBOX_TABS.map((t) => (
+              <NeumorphicTab
+                key={t.key}
+                size="sm"
+                label={t.label}
+                selected={activeTab === t.key}
+                onPress={() => setActiveTab(t.key)}
+              />
+            ))}
+          </ScrollView>
+        </View>
 
         <View style={[styles.noticeStrip, { backgroundColor: colors.backgroundSecondary }]}>
           <LockOpen size={13} color={colors.textMuted} />
@@ -245,8 +248,13 @@ const styles = StyleSheet.create({
     fontSize: typography.size.xl,
     fontWeight: typography.weight.bold,
   },
+  segmentedTrackWrap: {
+    borderRadius: radii.pill,
+    padding: 3,
+    overflow: 'hidden',
+  },
   tabsRow: {
-    gap: spacing.sm,
+    gap: spacing.xs + 2,
   },
   noticeStrip: {
     flexDirection: 'row',

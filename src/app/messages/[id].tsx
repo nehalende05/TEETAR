@@ -42,8 +42,9 @@ const REACTION_CHOICES = ['👍', '❤️', '😂', '✨'];
 
 export default function ConversationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const inputTrack = getShadows(2).trackContainer;
 
   const currentUserId = useTeetarStore((s) => s.auth.currentUserId);
   const profilesById = useTeetarStore((s) => s.profilesById);
@@ -305,10 +306,10 @@ export default function ConversationScreen() {
           multiline
           style={[
             styles.input,
+            inputTrack,
             {
               color: colors.textPrimary,
-              backgroundColor: colors.backgroundSecondary,
-              borderColor: colors.border,
+              backgroundColor: colors.neuTrackBg,
             },
           ]}
         />

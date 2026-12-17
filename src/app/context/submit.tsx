@@ -12,8 +12,9 @@ import { contextSubmissionSchema } from '@/validators/schemas';
 
 export default function ContextSubmitScreen() {
   const { postId } = useLocalSearchParams<{ postId: string }>();
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const submitContextCard = useTeetarStore((s) => s.submitContextCard);
+  const inputTrack = getShadows(2).trackContainer;
 
   const [classification, setClassification] = useState<ContextClassification>('supported_fact');
   const [summary, setSummary] = useState('');
@@ -79,7 +80,8 @@ export default function ContextSubmitScreen() {
           multiline
           style={[
             styles.textArea,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -91,7 +93,8 @@ export default function ContextSubmitScreen() {
           placeholderTextColor={colors.textMuted}
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -104,7 +107,8 @@ export default function ContextSubmitScreen() {
           autoCapitalize="none"
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 

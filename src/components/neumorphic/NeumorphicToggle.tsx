@@ -20,9 +20,9 @@ export interface NeumorphicToggleProps extends Omit<BaseNeumorphicProps, 'select
 }
 
 const TRACK_SIZES = {
-  sm: { width: 46, height: 26, thumb: 20, pad: 3 },
-  md: { width: 54, height: 30, thumb: 24, pad: 3 },
-  lg: { width: 62, height: 34, thumb: 28, pad: 3 },
+  sm: { width: 48, height: 28, thumb: 22, pad: 3 },
+  md: { width: 56, height: 32, thumb: 26, pad: 3 },
+  lg: { width: 64, height: 36, thumb: 30, pad: 3 },
 } as const;
 
 export function NeumorphicToggle({
@@ -66,6 +66,18 @@ export function NeumorphicToggle({
     onValueChange(!value);
   };
 
+  const trackBg = disabled
+    ? colors.neuDisabledBg
+    : value
+      ? colors.accentSoft
+      : colors.neuTrackBg;
+
+  const thumbBg = disabled
+    ? colors.neuDisabledText
+    : value
+      ? colors.accent
+      : colors.neuSurface;
+
   const switchControl = (
     <Pressable
       testID={testID}
@@ -85,20 +97,10 @@ export function NeumorphicToggle({
           height: dims.height,
           borderRadius: radii.pill,
           padding: dims.pad,
-          backgroundColor: disabled
-            ? colors.neuDisabledBg
-            : value
-              ? colors.accentSoft
-              : colors.neuTrackBg,
-          borderTopWidth: 1.5,
-          borderLeftWidth: 1.5,
-          borderTopColor: colors.neuInsetShadow,
-          borderLeftColor: colors.neuInsetShadow,
-          borderBottomWidth: 1,
-          borderRightWidth: 1,
-          borderBottomColor: colors.neuInsetHighlight,
-          borderRightColor: colors.neuInsetHighlight,
         },
+        shadows.trackContainer,
+        { backgroundColor: trackBg },
+        !disabled && shadows.getSurfaceGradient(trackBg, 'pressed'),
         focused && { borderWidth: 2, borderColor: colors.focusRing },
         disabled && { opacity: 0.6 },
       ]}
@@ -110,14 +112,11 @@ export function NeumorphicToggle({
             width: dims.thumb,
             height: dims.thumb,
             borderRadius: radii.pill,
-            backgroundColor: disabled
-              ? colors.neuDisabledText
-              : value
-                ? colors.accent
-                : colors.neuSurface,
+            backgroundColor: thumbBg,
           },
           !disabled && shadows.outerShadow,
-          !disabled && !value && shadows.topLeftHighlight,
+          !disabled && shadows.topLeftHighlight,
+          !disabled && shadows.getSurfaceGradient(thumbBg, 'raised'),
           thumbStyle,
         ]}
       >
@@ -129,7 +128,7 @@ export function NeumorphicToggle({
               styles.thumbPip,
               {
                 backgroundColor: value ? colors.accentText : colors.textMuted,
-                opacity: value ? 0.9 : 0.4,
+                opacity: value ? 0.92 : 0.45,
               },
             ]}
           />

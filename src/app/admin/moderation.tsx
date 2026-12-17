@@ -10,7 +10,8 @@ import { radii, spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
 export default function AdminModerationScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
+  const inputTrack = getShadows(2).trackContainer;
   const currentUserId = useTeetarStore((s) => s.auth.currentUserId);
   const me = useTeetarStore((s) => s.profilesById[currentUserId]);
   const reports = useTeetarStore((s) => s.reports);
@@ -62,7 +63,8 @@ export default function AdminModerationScreen() {
           placeholderTextColor={colors.textMuted}
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 

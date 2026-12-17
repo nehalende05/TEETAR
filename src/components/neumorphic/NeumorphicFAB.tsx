@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import React from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -40,37 +41,51 @@ export function NeumorphicFAB({
   onPress,
 }: NeumorphicFABProps) {
   const { colors, getShadows, reducedMotion, hapticsEnabled } = useTheme();
-  const [pressed, setPressed] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const scale = useSharedValue(1);
+  const [focused, setFocused] = React.useState(false);
+  const pressProgress = useSharedValue(0);
 
   const dims = SIZE_MAP[size];
   const shadows = getShadows(elevation);
   const isInteractive = !disabled && !loading;
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+  const animatedStyle = useAnimatedStyle(() => {
+    const p = pressProgress.value;
+    return {
+      transform: [
+        { translateX: interpolate(p, [0, 1], [0, animations.fabPressTranslatePx]) },
+        { translateY: interpolate(p, [0, 1], [0, animations.fabPressTranslatePx]) },
+        { scale: interpolate(p, [0, 1], [1, animations.fabPressScale]) },
+      ],
+    };
+  });
+
+  const raisedOpacity = useAnimatedStyle(() => ({
+    opacity: 1 - pressProgress.value,
+  }));
+
+  const recessedOpacity = useAnimatedStyle(() => ({
+    opacity: pressProgress.value,
   }));
 
   const handlePressIn = () => {
     if (!isInteractive) return;
-    setPressed(true);
     if (animatePress && !reducedMotion) {
-      scale.set(
-        withTiming(animations.fabPressScale, {
+      pressProgress.set(
+        withTiming(1, {
           duration: animations.pressDurationMs,
           easing: animations.easingOut,
         })
       );
+    } else {
+      pressProgress.set(1);
     }
   };
 
   const handlePressOut = () => {
-    setPressed(false);
     if (animatePress && !reducedMotion) {
-      scale.set(withSpring(1, animations.springConfig));
+      pressProgress.set(withSpring(0, animations.springConfig));
     } else {
-      scale.set(1);
+      pressProgress.set(0);
     }
   };
 
@@ -80,10 +95,8 @@ export function NeumorphicFAB({
     onPress();
   };
 
-  const bg = disabled
-    ? colors.neuDisabledBg
-    : surfaceColor ?? (pressed ? colors.accentPressed : colors.accent);
-
+  const baseBg = disabled ? colors.neuDisabledBg : surfaceColor ?? colors.accent;
+  const pressedBg = surfaceColor ?? colors.accentPressed;
   const fg = disabled ? colors.neuDisabledText : colors.accentText;
   const renderedIcon =
     typeof icon === 'function' ? icon({ color: fg, size: dims.iconSize }) : icon;
@@ -108,17 +121,41 @@ export function NeumorphicFAB({
             width: dims.size,
             height: dims.size,
             borderRadius,
-            backgroundColor: bg,
+            backgroundColor: baseBg,
           },
-          disabled
-            ? { opacity: 0.65 }
-            : pressed
-              ? shadows.pressedContainer
-              : shadows.outerShadow,
+          disabled && { opacity: 0.65 },
           focused && { borderWidth: 2.5, borderColor: colors.focusRing },
         ]}
       >
-        {loading ? <ActivityIndicator size="small" color={fg} /> : renderedIcon}
+        {!disabled ? (
+          <>
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.layer,
+                { borderRadius, backgroundColor: baseBg },
+                shadows.outerShadow,
+                shadows.topLeftHighlight,
+                shadows.getSurfaceGradient(baseBg, 'raised'),
+                raisedOpacity,
+              ]}
+            />
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.layer,
+                { borderRadius },
+                shadows.pressedContainer,
+                { backgroundColor: pressedBg },
+                shadows.getSurfaceGradient(pressedBg, 'pressed'),
+                recessedOpacity,
+              ]}
+            />
+          </>
+        ) : null}
+        <View style={styles.content}>
+          {loading ? <ActivityIndicator size="small" color={fg} /> : renderedIcon}
+        </View>
       </Pressable>
     </Animated.View>
   );
@@ -126,6 +163,19 @@ export function NeumorphicFAB({
 
 const styles = StyleSheet.create({
   fab: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  layer: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+  content: {
+    zIndex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

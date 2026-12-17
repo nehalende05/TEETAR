@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -48,35 +49,46 @@ export function NeumorphicIconButton({
   const { colors, getShadows, reducedMotion, hapticsEnabled } = useTheme();
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
-  const scale = useSharedValue(1);
+  const pressProgress = useSharedValue(0);
 
   const dims = SIZE_MAP[size];
   const shadows = getShadows(elevation);
   const isInteractive = !disabled && !loading;
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
+  const translateTarget = elevation >= 2 ? animations.pressTranslatePx : animations.pressTranslatePx * 0.65;
+
+  const animatedStyle = useAnimatedStyle(() => {
+    const p = pressProgress.value;
+    return {
+      transform: [
+        { translateX: interpolate(p, [0, 1], [0, translateTarget]) },
+        { translateY: interpolate(p, [0, 1], [0, translateTarget]) },
+        { scale: interpolate(p, [0, 1], [1, animations.pressScale]) },
+      ],
+    };
+  });
 
   const handlePressIn = () => {
     if (!isInteractive) return;
     setPressed(true);
     if (animatePress && !reducedMotion) {
-      scale.set(
-        withTiming(animations.pressScale, {
+      pressProgress.set(
+        withTiming(1, {
           duration: animations.pressDurationMs,
           easing: animations.easingOut,
         })
       );
+    } else {
+      pressProgress.set(1);
     }
   };
 
   const handlePressOut = () => {
     setPressed(false);
     if (animatePress && !reducedMotion) {
-      scale.set(withSpring(1, animations.springConfig));
+      pressProgress.set(withSpring(0, animations.springConfig));
     } else {
-      scale.set(1);
+      pressProgress.set(0);
     }
   };
 
@@ -130,10 +142,14 @@ export function NeumorphicIconButton({
           disabled
             ? { opacity: 0.6 }
             : pressed
-              ? shadows.pressedContainer
+              ? [shadows.pressedContainer, shadows.getSurfaceGradient(bg, 'pressed')]
               : selected
-                ? shadows.selectedContainer
-                : [shadows.outerShadow, shadows.topLeftHighlight],
+                ? [shadows.selectedContainer, shadows.getSurfaceGradient(bg, 'selected')]
+                : [
+                    shadows.outerShadow,
+                    shadows.topLeftHighlight,
+                    shadows.getSurfaceGradient(bg, 'raised'),
+                  ],
           focused && { borderWidth: 2, borderColor: colors.focusRing },
         ]}
       >

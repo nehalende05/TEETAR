@@ -29,8 +29,9 @@ export default function SubmitReportScreen() {
     summary?: string;
   }>();
 
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const submitReport = useTeetarStore((s) => s.submitReport);
+  const inputTrack = getShadows(2).trackContainer;
 
   const [reason, setReason] = useState<ReportReason>('spam');
   const [details, setDetails] = useState('');
@@ -88,7 +89,8 @@ export default function SubmitReportScreen() {
           multiline
           style={[
             styles.textArea,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 

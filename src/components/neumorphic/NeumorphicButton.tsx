@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -52,35 +53,54 @@ export function NeumorphicButton({
   const { colors, getShadows, reducedMotion, hapticsEnabled } = useTheme();
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
-  const scale = useSharedValue(1);
+  const pressProgress = useSharedValue(0);
 
   const dims = SIZE_MAP[size];
   const shadows = getShadows(elevation);
   const isInteractive = !disabled && !loading;
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+  const translateTarget = elevation === 3 ? animations.fabPressTranslatePx : animations.pressTranslatePx;
+
+  const containerMotionStyle = useAnimatedStyle(() => {
+    const p = pressProgress.value;
+    return {
+      transform: [
+        { translateX: interpolate(p, [0, 1], [0, translateTarget]) },
+        { translateY: interpolate(p, [0, 1], [0, translateTarget]) },
+        { scale: interpolate(p, [0, 1], [1, animations.pressScale]) },
+      ],
+    };
+  });
+
+  const raisedLayerStyle = useAnimatedStyle(() => ({
+    opacity: 1 - pressProgress.value,
+  }));
+
+  const recessedLayerStyle = useAnimatedStyle(() => ({
+    opacity: pressProgress.value,
   }));
 
   const handlePressIn = () => {
     if (!isInteractive) return;
     setPressed(true);
     if (animatePress && !reducedMotion) {
-      scale.set(
-        withTiming(animations.pressScale, {
+      pressProgress.set(
+        withTiming(1, {
           duration: animations.pressDurationMs,
           easing: animations.easingOut,
         })
       );
+    } else {
+      pressProgress.set(1);
     }
   };
 
   const handlePressOut = () => {
     setPressed(false);
     if (animatePress && !reducedMotion) {
-      scale.set(withSpring(1, animations.springConfig));
+      pressProgress.set(withSpring(0, animations.springConfig));
     } else {
-      scale.set(1);
+      pressProgress.set(0);
     }
   };
 
@@ -90,15 +110,20 @@ export function NeumorphicButton({
     onPress?.();
   };
 
-  const resolvedBg = (() => {
+  const baseColor = (() => {
     if (disabled) return colors.neuDisabledBg;
     if (surfaceColor) return surfaceColor;
-    if (variant === 'primary') return pressed ? colors.accentPressed : colors.accent;
+    if (variant === 'primary') return colors.accent;
     if (variant === 'danger') return colors.danger;
-    if (variant === 'ghost') return pressed ? colors.neuSurfacePressed : 'transparent';
-    if (pressed) return colors.neuSurfacePressed;
+    if (variant === 'ghost') return 'transparent';
     if (selected) return colors.neuSurfaceSelected;
     return colors.neuSurface;
+  })();
+
+  const pressedColor = (() => {
+    if (variant === 'primary') return colors.accentPressed;
+    if (variant === 'danger') return colors.danger;
+    return colors.neuSurfacePressed;
   })();
 
   const labelColor = (() => {
@@ -108,21 +133,15 @@ export function NeumorphicButton({
     return colors.textPrimary;
   })();
 
-  const surfaceStateStyle = (() => {
-    if (variant === 'ghost' && !pressed && !selected) return null;
-    if (disabled) return { opacity: 0.65, borderWidth: 1, borderColor: colors.borderSubtle };
-    if (pressed) return shadows.pressedContainer;
-    if (selected) return shadows.selectedContainer;
-    return [shadows.outerShadow, shadows.topLeftHighlight];
-  })();
-
   const renderedIcon =
     typeof icon === 'function' ? icon({ color: labelColor, size: dims.iconSize }) : icon;
+
+  const isGhostIdle = variant === 'ghost' && !pressed && !selected;
 
   return (
     <Animated.View
       style={[
-        animatedStyle,
+        containerMotionStyle,
         fullWidth ? styles.fullWidth : styles.selfStart,
         style,
       ]}
@@ -145,12 +164,51 @@ export function NeumorphicButton({
             minHeight: dims.minHeight,
             paddingHorizontal: dims.paddingHorizontal,
             borderRadius,
-            backgroundColor: resolvedBg,
+            backgroundColor: isGhostIdle ? 'transparent' : baseColor,
           },
-          surfaceStateStyle,
+          disabled && { opacity: 0.65, borderWidth: 1, borderColor: colors.borderSubtle },
           focused && { borderWidth: 2, borderColor: colors.focusRing },
         ]}
       >
+        {/* Raised / Selected Base Surface Layer */}
+        {!disabled && !isGhostIdle ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.surfaceLayer,
+              {
+                borderRadius,
+                backgroundColor: baseColor,
+              },
+              selected
+                ? [shadows.selectedContainer, shadows.getSurfaceGradient(baseColor, 'selected')]
+                : [
+                    shadows.outerShadow,
+                    shadows.topLeftHighlight,
+                    shadows.getSurfaceGradient(baseColor, 'raised'),
+                  ],
+              raisedLayerStyle,
+            ]}
+          />
+        ) : null}
+
+        {/* Recessed / Pressed Inset Layer (crossfades smoothly in on press) */}
+        {!disabled && variant !== 'ghost' ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.surfaceLayer,
+              {
+                borderRadius,
+              },
+              shadows.pressedContainer,
+              { backgroundColor: pressedColor },
+              shadows.getSurfaceGradient(pressedColor, 'pressed'),
+              recessedLayerStyle,
+            ]}
+          />
+        ) : null}
+
         <View style={[styles.contentRow, loading && styles.hiddenContent]}>
           {renderedIcon && iconPosition === 'left' ? (
             <View style={styles.iconLeft}>{renderedIcon}</View>
@@ -190,10 +248,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
   },
+  surfaceLayer: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
   contentRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 1,
   },
   hiddenContent: {
     opacity: 0,
@@ -206,6 +272,7 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 2,
   },
   label: {
     letterSpacing: 0.1,

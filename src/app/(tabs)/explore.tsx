@@ -32,8 +32,9 @@ import { typography } from '@/theme/typography';
 type SearchTab = 'posts' | 'people' | 'communities' | 'media';
 
 export default function ExploreScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const trackStyle = getShadows(2).trackContainer;
 
   const posts = useTeetarStore((s) => s.posts);
   const profilesById = useTeetarStore((s) => s.profilesById);
@@ -182,28 +183,30 @@ export default function ExploreScreen() {
         </View>
 
         {isSearching ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tabsRow}
-          >
-            {(
-              [
-                ['posts', `Posts (${searchResults.posts.length})`],
-                ['people', `People (${searchResults.people.length})`],
-                ['communities', `Communities (${searchResults.communities.length})`],
-                ['media', `Media (${searchResults.mediaPosts.length})`],
-              ] as const
-            ).map(([key, label]) => (
-              <NeumorphicTab
-                key={key}
-                size="sm"
-                label={label}
-                selected={searchTab === key}
-                onPress={() => setSearchTab(key)}
-              />
-            ))}
-          </ScrollView>
+          <View style={[styles.segmentedTrackWrap, trackStyle]}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.tabsRow}
+            >
+              {(
+                [
+                  ['posts', `Posts (${searchResults.posts.length})`],
+                  ['people', `People (${searchResults.people.length})`],
+                  ['communities', `Communities (${searchResults.communities.length})`],
+                  ['media', `Media (${searchResults.mediaPosts.length})`],
+                ] as const
+              ).map(([key, label]) => (
+                <NeumorphicTab
+                  key={key}
+                  size="sm"
+                  label={label}
+                  selected={searchTab === key}
+                  onPress={() => setSearchTab(key)}
+                />
+              ))}
+            </ScrollView>
+          </View>
         ) : null}
       </View>
 
@@ -542,9 +545,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
+  segmentedTrackWrap: {
+    borderRadius: radii.pill,
+    padding: 3,
+    overflow: 'hidden',
+  },
   tabsRow: {
-    gap: spacing.sm,
-    paddingTop: 2,
+    gap: spacing.xs + 2,
   },
   exploreBody: {
     padding: spacing.base,

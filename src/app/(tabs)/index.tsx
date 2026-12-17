@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Feather, SlidersHorizontal } from 'lucide-react-native';
 import React, { useMemo, useRef, useState } from 'react';
@@ -41,8 +42,9 @@ const FEED_TABS: { key: FeedTabKey; label: string }[] = [
 const PAGE_SIZE = 20;
 
 export default function HomeTimelineScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const trackStyle = getShadows(2).trackContainer;
   const listRef = useRef<FlatList<FeedPostView>>(null);
 
   const auth = useTeetarStore((s) => s.auth);
@@ -60,7 +62,6 @@ export default function HomeTimelineScreen() {
   const adPreferences = useTeetarStore((s) => s.adPreferences);
   const topicFeedbackScores = useTeetarStore((s) => s.topicFeedbackScores);
   const conversationQuality = useTeetarStore((s) => s.conversationQuality);
-  const apiBudget = useTeetarStore((s) => s.apiBudget);
 
   const setDrawerOpen = useTeetarStore((s) => s.setDrawerOpen);
   const updateFeedPreferences = useTeetarStore((s) => s.updateFeedPreferences);
@@ -153,31 +154,15 @@ export default function HomeTimelineScreen() {
             onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
             style={styles.wordmarkWrap}
             accessibilityRole="button"
-            accessibilityLabel="Scroll to top"
+            accessibilityLabel="Teetar home, scroll to top"
           >
-            <Text style={[styles.wordmark, { color: colors.textPrimary }]}>
-              {brandConfig.wordmarkText}
-            </Text>
-            <View
-              style={[
-                styles.modePill,
-                {
-                  backgroundColor: apiBudget.integrationEnabled
-                    ? colors.infoSoft
-                    : colors.backgroundSecondary,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.modePillText,
-                  { color: apiBudget.integrationEnabled ? colors.info : colors.demoBadge },
-                ]}
-              >
-                {apiBudget.integrationEnabled ? 'LIVE X + NATIVE' : 'DEMO MODE'}
-              </Text>
-            </View>
+            <Image
+              source={brandConfig.logoAsset}
+              contentFit="contain"
+              tintColor={colors.textPrimary}
+              style={styles.headerLogo}
+              accessibilityLabel="Teetar logo"
+            />
           </Pressable>
 
           <NeumorphicIconButton
@@ -189,25 +174,27 @@ export default function HomeTimelineScreen() {
           />
         </View>
 
-        {/* Horizontally scrollable Feed Tabs */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.feedTabsRow}
-        >
-          {FEED_TABS.map((tab) => (
-            <NeumorphicTab
-              key={tab.key}
-              size="sm"
-              label={tab.label}
-              selected={feedPreferences.activeFeed === tab.key}
-              onPress={() => {
-                updateFeedPreferences({ activeFeed: tab.key });
-                setVisibleLimit(PAGE_SIZE);
-              }}
-            />
-          ))}
-        </ScrollView>
+        {/* Horizontally scrollable Feed Tabs inside recessed segmented track */}
+        <View style={[styles.segmentedTrackWrap, trackStyle]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.feedTabsRow}
+          >
+            {FEED_TABS.map((tab) => (
+              <NeumorphicTab
+                key={tab.key}
+                size="sm"
+                label={tab.label}
+                selected={feedPreferences.activeFeed === tab.key}
+                onPress={() => {
+                  updateFeedPreferences({ activeFeed: tab.key });
+                  setVisibleLimit(PAGE_SIZE);
+                }}
+              />
+            ))}
+          </ScrollView>
+        </View>
 
         {/* Transparent Feed Composition indicator */}
         <Pressable
@@ -343,28 +330,21 @@ const styles = StyleSheet.create({
   },
   wordmarkWrap: {
     alignItems: 'center',
-    gap: 2,
+    justifyContent: 'center',
   },
-  wordmark: {
-    fontSize: typography.size.xl,
-    fontWeight: typography.weight.extrabold,
-    letterSpacing: -0.6,
+  headerLogo: {
+    width: 34,
+    height: 30,
   },
-  modePill: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 1,
+  segmentedTrackWrap: {
+    marginHorizontal: spacing.base,
+    marginVertical: spacing.xs + 2,
     borderRadius: radii.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  modePillText: {
-    fontSize: 9,
-    fontWeight: typography.weight.bold,
-    letterSpacing: 0.4,
+    padding: 3,
+    overflow: 'hidden',
   },
   feedTabsRow: {
-    paddingHorizontal: spacing.base,
-    paddingVertical: spacing.xs + 2,
-    gap: spacing.sm,
+    gap: spacing.xs + 2,
   },
   compositionStrip: {
     flexDirection: 'row',

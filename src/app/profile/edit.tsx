@@ -13,8 +13,9 @@ import { typography } from '@/theme/typography';
 import { profileEditSchema } from '@/validators/schemas';
 
 export default function EditProfileScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const inputTrack = getShadows(2).trackContainer;
   const uid = useTeetarStore((s) => s.auth.currentUserId);
   const profile = useTeetarStore((s) => s.profilesById[uid]);
   const updateCurrentProfile = useTeetarStore((s) => s.updateCurrentProfile);
@@ -87,7 +88,8 @@ export default function EditProfileScreen() {
           onChangeText={setDisplayName}
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -99,7 +101,8 @@ export default function EditProfileScreen() {
           maxLength={240}
           style={[
             styles.textArea,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -111,7 +114,8 @@ export default function EditProfileScreen() {
           placeholderTextColor={colors.textMuted}
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -124,7 +128,8 @@ export default function EditProfileScreen() {
           autoCapitalize="none"
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 

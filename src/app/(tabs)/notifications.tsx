@@ -17,7 +17,7 @@ import { NeumorphicIconButton, NeumorphicTab } from '@/components/neumorphic';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useTeetarStore } from '@/stores/useTeetarStore';
 import { useTheme } from '@/theme/ThemeProvider';
-import { spacing } from '@/theme/spacing';
+import { radii, spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { NotificationCategory, NotificationItem } from '@/types';
 import { formatRelativeTime } from '@/utils/formatters';
@@ -33,8 +33,9 @@ const CATEGORIES: { key: NotificationCategory; label: string }[] = [
 ];
 
 export default function NotificationsScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const trackStyle = getShadows(2).trackContainer;
   const notifications = useTeetarStore((s) => s.notifications);
   const notificationPreferences = useTeetarStore((s) => s.notificationPreferences);
   const markNotificationRead = useTeetarStore((s) => s.markNotificationRead);
@@ -109,21 +110,23 @@ export default function NotificationsScreen() {
           </View>
         </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabsRow}
-        >
-          {CATEGORIES.map((c) => (
-            <NeumorphicTab
-              key={c.key}
-              size="sm"
-              label={c.label}
-              selected={category === c.key}
-              onPress={() => setCategory(c.key)}
-            />
-          ))}
-        </ScrollView>
+        <View style={[styles.segmentedTrackWrap, trackStyle]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tabsRow}
+          >
+            {CATEGORIES.map((c) => (
+              <NeumorphicTab
+                key={c.key}
+                size="sm"
+                label={c.label}
+                selected={category === c.key}
+                onPress={() => setCategory(c.key)}
+              />
+            ))}
+          </ScrollView>
+        </View>
       </View>
 
       <FlatList
@@ -191,8 +194,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
+  segmentedTrackWrap: {
+    borderRadius: radii.pill,
+    padding: 3,
+    overflow: 'hidden',
+  },
   tabsRow: {
-    gap: spacing.sm,
+    gap: spacing.xs + 2,
   },
   row: {
     flexDirection: 'row',

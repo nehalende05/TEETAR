@@ -10,7 +10,8 @@ import { typography } from '@/theme/typography';
 import { MuteDuration, MutedKeyword } from '@/types';
 
 export default function MutedKeywordsScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
+  const inputTrack = getShadows(2).trackContainer;
   const mutedKeywords = useTeetarStore((s) => s.mutedKeywords);
   const addMutedKeyword = useTeetarStore((s) => s.addMutedKeyword);
   const removeMutedKeyword = useTeetarStore((s) => s.removeMutedKeyword);
@@ -40,7 +41,8 @@ export default function MutedKeywordsScreen() {
             placeholderTextColor={colors.textMuted}
             style={[
               styles.input,
-              { color: colors.textPrimary, backgroundColor: colors.surface, borderColor: colors.border },
+              inputTrack,
+              { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
             ]}
           />
 

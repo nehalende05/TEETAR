@@ -17,8 +17,9 @@ import { radii, spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
 export default function ListsScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const inputTrack = getShadows(2).trackContainer;
   const currentUserId = useTeetarStore((s) => s.auth.currentUserId);
   const lists = useTeetarStore((s) => s.lists);
   const posts = useTeetarStore((s) => s.posts);
@@ -90,7 +91,8 @@ export default function ListsScreen() {
                 placeholderTextColor={colors.textMuted}
                 style={[
                   styles.input,
-                  { color: colors.textPrimary, backgroundColor: colors.surface, borderColor: colors.border },
+                  inputTrack,
+                  { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
                 ]}
               />
               <TextInput
@@ -100,7 +102,8 @@ export default function ListsScreen() {
                 placeholderTextColor={colors.textMuted}
                 style={[
                   styles.input,
-                  { color: colors.textPrimary, backgroundColor: colors.surface, borderColor: colors.border },
+                  inputTrack,
+                  { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
                 ]}
               />
               <NeumorphicToggle label="Private list" value={isPrivate} onValueChange={setIsPrivate} />

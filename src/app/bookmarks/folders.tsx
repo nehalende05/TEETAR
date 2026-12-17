@@ -8,7 +8,8 @@ import { radii, spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
 export default function BookmarkFoldersScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
+  const inputTrack = getShadows(2).trackContainer;
   const bookmarkFolders = useTeetarStore((s) => s.bookmarkFolders);
   const bookmarkFolderMap = useTeetarStore((s) => s.bookmarkFolderMap);
   const createBookmarkFolder = useTeetarStore((s) => s.createBookmarkFolder);
@@ -36,7 +37,8 @@ export default function BookmarkFoldersScreen() {
             placeholderTextColor={colors.textMuted}
             style={[
               styles.input,
-              { color: colors.textPrimary, backgroundColor: colors.surface, borderColor: colors.border },
+              inputTrack,
+              { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
             ]}
           />
           <TextInput
@@ -46,7 +48,8 @@ export default function BookmarkFoldersScreen() {
             placeholderTextColor={colors.textMuted}
             style={[
               styles.input,
-              { color: colors.textPrimary, backgroundColor: colors.surface, borderColor: colors.border },
+              inputTrack,
+              { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
             ]}
           />
           <NeumorphicButton

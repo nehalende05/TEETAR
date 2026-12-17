@@ -6,10 +6,12 @@ export const animations = {
   toggleDurationMs: 170,
   pressScale: 0.97,
   fabPressScale: 0.95,
+  pressTranslatePx: 0.85,
+  fabPressTranslatePx: 1.25,
   easingOut: Easing.out(Easing.cubic),
   springConfig: {
-    damping: 18,
-    stiffness: 260,
-    mass: 0.7,
+    damping: 20,
+    stiffness: 290,
+    mass: 0.75,
   },
 } as const;

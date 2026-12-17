@@ -36,19 +36,19 @@ export function NeumorphicSearchInput({
   const [focused, setFocused] = useState(false);
   const shadows = getShadows(elevation);
   const minHeight = size === 'sm' ? 38 : size === 'lg' ? 48 : 44;
+  const bg = disabled ? colors.neuDisabledBg : surfaceColor ?? colors.neuTrackBg;
 
   return (
     <View
       style={[
         styles.container,
+        shadows.trackContainer,
         {
           minHeight,
           borderRadius,
-          backgroundColor: disabled
-            ? colors.neuDisabledBg
-            : surfaceColor ?? colors.neuTrackBg,
+          backgroundColor: bg,
         },
-        shadows.pressedContainer,
+        !disabled && shadows.getSurfaceGradient(bg, 'pressed'),
         focused && { borderWidth: 1.5, borderColor: colors.focusRing },
         disabled && { opacity: 0.6 },
         style,

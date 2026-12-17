@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -38,35 +39,49 @@ export function NeumorphicTab({
   onPress,
 }: NeumorphicTabProps) {
   const { colors, getShadows, reducedMotion, hapticsEnabled } = useTheme();
-  const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
-  const scale = useSharedValue(1);
+  const pressProgress = useSharedValue(0);
   const shadows = getShadows(elevation);
   const isInteractive = !disabled && !loading;
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+  const animatedStyle = useAnimatedStyle(() => {
+    const p = pressProgress.value;
+    return {
+      transform: [
+        { translateX: interpolate(p, [0, 1], [0, animations.pressTranslatePx * 0.75]) },
+        { translateY: interpolate(p, [0, 1], [0, animations.pressTranslatePx * 0.75]) },
+        { scale: interpolate(p, [0, 1], [1, animations.pressScale]) },
+      ],
+    };
+  });
+
+  const raisedOpacity = useAnimatedStyle(() => ({
+    opacity: 1 - pressProgress.value,
+  }));
+
+  const recessedOpacity = useAnimatedStyle(() => ({
+    opacity: pressProgress.value,
   }));
 
   const handlePressIn = () => {
     if (!isInteractive) return;
-    setPressed(true);
     if (animatePress && !reducedMotion) {
-      scale.set(
-        withTiming(animations.pressScale, {
+      pressProgress.set(
+        withTiming(1, {
           duration: animations.pressDurationMs,
           easing: animations.easingOut,
         })
       );
+    } else {
+      pressProgress.set(1);
     }
   };
 
   const handlePressOut = () => {
-    setPressed(false);
     if (animatePress && !reducedMotion) {
-      scale.set(withSpring(1, animations.springConfig));
+      pressProgress.set(withSpring(0, animations.springConfig));
     } else {
-      scale.set(1);
+      pressProgress.set(0);
     }
   };
 
@@ -84,12 +99,7 @@ export function NeumorphicTab({
 
   const bg = disabled
     ? colors.neuDisabledBg
-    : surfaceColor ??
-      (pressed
-        ? colors.neuSurfacePressed
-        : selected
-          ? colors.neuSurfaceSelected
-          : 'transparent');
+    : surfaceColor ?? (selected ? colors.neuSurfaceSelected : 'transparent');
 
   const renderedIcon =
     typeof icon === 'function' ? icon({ color: fg, size: size === 'sm' ? 14 : 16 }) : icon;
@@ -115,15 +125,41 @@ export function NeumorphicTab({
             borderRadius,
             backgroundColor: bg,
           },
-          selected && !disabled ? shadows.selectedContainer : null,
-          pressed && !disabled ? shadows.pressedContainer : null,
+          disabled && { opacity: 0.6 },
           focused && { borderWidth: 2, borderColor: colors.focusRing },
         ]}
       >
+        {!disabled ? (
+          <>
+            {selected ? (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.layer,
+                  { borderRadius, backgroundColor: bg },
+                  shadows.selectedContainer,
+                  shadows.getSurfaceGradient(bg, 'selected'),
+                  raisedOpacity,
+                ]}
+              />
+            ) : null}
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.layer,
+                { borderRadius },
+                shadows.pressedContainer,
+                shadows.getSurfaceGradient(colors.neuSurfacePressed, 'pressed'),
+                recessedOpacity,
+              ]}
+            />
+          </>
+        ) : null}
+
         {loading ? (
-          <ActivityIndicator size="small" color={fg} />
+          <ActivityIndicator size="small" color={fg} style={styles.content} />
         ) : (
-          <View style={styles.row}>
+          <View style={[styles.row, styles.content]}>
             {renderedIcon ? <View style={styles.icon}>{renderedIcon}</View> : null}
             <Text
               numberOfLines={1}
@@ -149,6 +185,17 @@ const styles = StyleSheet.create({
   tab: {
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'relative',
+  },
+  layer: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+  content: {
+    zIndex: 1,
   },
   smPad: {
     minHeight: 34,

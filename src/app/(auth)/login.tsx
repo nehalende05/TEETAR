@@ -21,8 +21,9 @@ import { typography } from '@/theme/typography';
 import { loginSchema } from '@/validators/schemas';
 
 export default function LoginScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const inputTrack = getShadows(2).trackContainer;
   const signInDemo = useTeetarStore((s) => s.signInDemo);
   const signInWithEmail = useTeetarStore((s) => s.signInWithEmail);
 
@@ -128,10 +129,10 @@ export default function LoginScreen() {
             accessibilityLabel="Email address"
             style={[
               styles.input,
+              inputTrack,
               {
                 color: colors.textPrimary,
-                backgroundColor: colors.backgroundSecondary,
-                borderColor: colors.border,
+                backgroundColor: colors.neuTrackBg,
               },
             ]}
           />
@@ -145,10 +146,10 @@ export default function LoginScreen() {
             accessibilityLabel="Password"
             style={[
               styles.input,
+              inputTrack,
               {
                 color: colors.textPrimary,
-                backgroundColor: colors.backgroundSecondary,
-                borderColor: colors.border,
+                backgroundColor: colors.neuTrackBg,
               },
             ]}
           />
@@ -157,7 +158,7 @@ export default function LoginScreen() {
 
           <NeumorphicButton
             label="Sign in"
-            elevation={2}
+            elevation={3}
             loading={loading}
             fullWidth
             onPress={handleLogin}

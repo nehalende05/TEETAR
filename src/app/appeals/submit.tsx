@@ -11,9 +11,10 @@ import { appealSchema } from '@/validators/schemas';
 
 export default function AppealSubmitScreen() {
   const { reportId: paramReportId } = useLocalSearchParams<{ reportId?: string }>();
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const reports = useTeetarStore((s) => s.reports);
   const submitAppeal = useTeetarStore((s) => s.submitAppeal);
+  const inputTrack = getShadows(2).trackContainer;
 
   const [selectedReportId, setSelectedReportId] = useState(
     paramReportId ?? reports[0]?.id ?? ''
@@ -62,7 +63,8 @@ export default function AppealSubmitScreen() {
           multiline
           style={[
             styles.textArea,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 
@@ -77,7 +79,8 @@ export default function AppealSubmitScreen() {
           multiline
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 

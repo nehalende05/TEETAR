@@ -53,6 +53,11 @@ jest.mock('react-native-reanimated', () => {
       out: (fn: unknown) => fn,
       cubic: (t: number) => t,
     },
+    interpolate: (value: number, input: number[], output: number[]) => {
+      if (input.length < 2 || output.length < 2) return output[0] ?? value;
+      const ratio = (value - input[0]) / (input[1] - input[0] || 1);
+      return output[0] + ratio * (output[1] - output[0]);
+    },
   };
 });
 

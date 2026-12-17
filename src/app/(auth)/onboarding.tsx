@@ -14,8 +14,9 @@ import { typography } from '@/theme/typography';
 import { ContentFilterAction, InterestCategory } from '@/types';
 
 export default function OnboardingScreen() {
-  const { colors } = useTheme();
+  const { colors, getShadows } = useTheme();
   const insets = useSafeAreaInsets();
+  const inputTrack = getShadows(2).trackContainer;
   const currentUserId = useTeetarStore((s) => s.auth.currentUserId);
   const profile = useTeetarStore((s) => s.profilesById[currentUserId]);
   const completeOnboarding = useTeetarStore((s) => s.completeOnboarding);
@@ -93,7 +94,8 @@ export default function OnboardingScreen() {
           placeholderTextColor={colors.textMuted}
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
         <TextInput
@@ -104,7 +106,8 @@ export default function OnboardingScreen() {
           autoCapitalize="none"
           style={[
             styles.input,
-            { color: colors.textPrimary, backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+            inputTrack,
+            { color: colors.textPrimary, backgroundColor: colors.neuTrackBg },
           ]}
         />
 

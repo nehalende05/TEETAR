@@ -43,7 +43,7 @@ export function NeumorphicSlider({
   const { colors, getShadows, reducedMotion, hapticsEnabled } = useTheme();
   const [trackWidth, setTrackWidth] = useState(260);
   const [focused, setFocused] = useState(false);
-  const thumbSize = 28;
+  const thumbSize = 30;
   const usableWidth = Math.max(1, trackWidth - thumbSize);
   const lastHapticTick = useRef<number>(value);
 
@@ -99,7 +99,7 @@ export function NeumorphicSlider({
         .onBegin(() => {
           dragStartX.set(thumbX.get());
           if (!reducedMotion) {
-            thumbScale.set(withTiming(1.08, { duration: 100 }));
+            thumbScale.set(withTiming(1.06, { duration: 100 }));
           }
         })
         .onUpdate((e) => {
@@ -136,6 +136,9 @@ export function NeumorphicSlider({
     onChangeEnd?.(target);
   };
 
+  const trackBg = disabled ? colors.neuDisabledBg : colors.neuTrackBg;
+  const thumbBg = disabled ? colors.neuDisabledBg : colors.neuSurface;
+
   return (
     <View style={[styles.container, style]} testID={testID}>
       <GestureDetector gesture={pan}>
@@ -154,21 +157,13 @@ export function NeumorphicSlider({
           }}
           style={styles.sliderTouchArea}
         >
-          {/* Recessed groove track */}
+          {/* Deeply recessed groove track */}
           <View
             style={[
               styles.track,
-              {
-                backgroundColor: disabled ? colors.neuDisabledBg : colors.neuTrackBg,
-                borderTopWidth: 1.5,
-                borderLeftWidth: 1.5,
-                borderTopColor: colors.neuInsetShadow,
-                borderLeftColor: colors.neuInsetShadow,
-                borderBottomWidth: 1,
-                borderRightWidth: 1,
-                borderBottomColor: colors.neuInsetHighlight,
-                borderRightColor: colors.neuInsetHighlight,
-              },
+              shadows.trackContainer,
+              { backgroundColor: trackBg },
+              !disabled && shadows.getSurfaceGradient(trackBg, 'pressed'),
               focused && { borderColor: colors.focusRing, borderWidth: 2 },
             ]}
           >
@@ -176,12 +171,13 @@ export function NeumorphicSlider({
               style={[
                 styles.activeTrack,
                 { backgroundColor: disabled ? colors.neuDisabledText : colors.accent },
+                !disabled && shadows.getSurfaceGradient(colors.accent, 'raised'),
                 fillAnimatedStyle,
               ]}
             />
           </View>
 
-          {/* Raised tactile thumb */}
+          {/* Sculpted Level 3 raised tactile thumb */}
           <Animated.View
             style={[
               styles.thumb,
@@ -189,19 +185,30 @@ export function NeumorphicSlider({
                 width: thumbSize,
                 height: thumbSize,
                 borderRadius: radii.pill,
-                backgroundColor: disabled ? colors.neuDisabledBg : colors.neuSurface,
+                backgroundColor: thumbBg,
               },
               !disabled && shadows.outerShadow,
               !disabled && shadows.topLeftHighlight,
+              !disabled && shadows.getSurfaceGradient(thumbBg, 'raised'),
               thumbAnimatedStyle,
             ]}
           >
             <View
               style={[
-                styles.thumbCore,
-                { backgroundColor: disabled ? colors.neuDisabledText : colors.accent },
+                styles.thumbDimple,
+                {
+                  backgroundColor: disabled ? colors.neuDisabledBg : colors.neuTrackBg,
+                },
+                !disabled && shadows.selectedContainer,
               ]}
-            />
+            >
+              <View
+                style={[
+                  styles.thumbCore,
+                  { backgroundColor: disabled ? colors.neuDisabledText : colors.accent },
+                ]}
+              />
+            </View>
           </Animated.View>
         </View>
       </GestureDetector>
@@ -247,12 +254,12 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   sliderTouchArea: {
-    height: 44,
+    height: 46,
     justifyContent: 'center',
     position: 'relative',
   },
   track: {
-    height: 12,
+    height: 14,
     borderRadius: radii.pill,
     overflow: 'hidden',
     justifyContent: 'center',
@@ -267,10 +274,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  thumbDimple: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   thumbCore: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   markersRow: {
     flexDirection: 'row',
